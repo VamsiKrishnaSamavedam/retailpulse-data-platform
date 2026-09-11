@@ -54,6 +54,37 @@ flowchart LR
 | Analytics | Power BI |
 | Local Development | Python virtual environments, Docker Compose, Git |
 
+### AWS services demonstrated
+
+**Amazon S3 • AWS Glue • PySpark • Glue Data Catalog • Athena • SQS • Lambda • CloudWatch • SNS • IAM**
+
+---
+
+## Implementation Evidence
+
+The screenshots below are sanitized implementation evidence from the working RetailPulse environment.
+
+### AWS data lake and distributed processing
+
+<p align="center">
+  <img src="docs/images/aws_s3_bronze_silver.png" alt="Amazon S3 Bronze and Silver data lake structure" width="48%">
+  <img src="docs/images/aws_glue_job_success.png" alt="Successful AWS Glue PySpark job run" width="48%">
+</p>
+
+### AWS event processing and monitoring
+
+<p align="center">
+  <img src="docs/images/aws_sqs_queues.png" alt="Amazon SQS main queue and dead-letter queue" width="48%">
+  <img src="docs/images/aws_lambda_consumer.png" alt="AWS Lambda SQS order consumer" width="48%">
+</p>
+
+### Orchestration and analytics
+
+<p align="center">
+  <img src="docs/images/airflow_pipeline_success.png" alt="Successful Apache Airflow RetailPulse DAG" width="48%">
+  <img src="docs/images/powerbi_executive_overview.png" alt="RetailPulse Power BI Executive Overview" width="48%">
+</p>
+
 ---
 
 ## Source Data Model
@@ -94,6 +125,10 @@ The incremental load uses:
 
 This allows repeatable incremental extraction rather than reloading the entire transactional database on every run.
 
+#### S3 Bronze / Silver storage
+
+![Amazon S3 Bronze and Silver structure](docs/images/aws_s3_bronze_silver.png)
+
 ### 2. S3 Bronze → S3 Silver
 
 A reusable **parameterized AWS Glue PySpark job** processes all six source entities.
@@ -110,13 +145,28 @@ Silver processing includes:
 
 The same Glue job is launched with a different `TABLE_NAME` parameter for each entity, avoiding six separate transformation codebases.
 
+#### Glue job configuration
+
+![AWS Glue job configuration](docs/images/aws_glue_job_configuration.png)
+
+#### Successful Glue execution
+
+![Successful AWS Glue job](docs/images/aws_glue_job_success.png)
+
 ### 3. Glue Catalog + Athena
 
 The Silver Parquet layer is cataloged using AWS Glue Data Catalog and validated through Athena queries for row counts, joins, order aggregation, product performance, and other sanity checks.
 
+<p align="center">
+  <img src="docs/images/aws_glue_catalog_tables.png" alt="AWS Glue Data Catalog RetailPulse Silver tables" width="48%">
+  <img src="docs/images/aws_athena_validation.png" alt="Amazon Athena Silver validation query" width="48%">
+</p>
+
 ### 4. Snowflake Silver
 
 Canonical Silver Parquet datasets are loaded into native Snowflake tables, creating the warehouse boundary between engineering-ready Silver data and analytics-ready Gold models.
+
+![Snowflake Silver and Gold schemas](docs/images/snowflake_silver_gold.png)
 
 ---
 
@@ -192,6 +242,8 @@ The six Glue tasks run in parallel and converge before Snowflake refresh and dbt
 
 A complete end-to-end DAG run has been successfully executed and validated.
 
+![Successful RetailPulse Airflow DAG](docs/images/airflow_pipeline_success.png)
+
 ### Orchestration behavior demonstrated
 
 - task dependencies
@@ -232,6 +284,11 @@ The implementation demonstrates:
 - partial batch failure handling
 - dead-letter queue processing
 
+<p align="center">
+  <img src="docs/images/aws_sqs_queues.png" alt="Amazon SQS queues" width="48%">
+  <img src="docs/images/aws_lambda_consumer.png" alt="AWS Lambda order event consumer" width="48%">
+</p>
+
 ### Failure path
 
 An intentionally malformed order event was used to validate the failure workflow:
@@ -266,6 +323,11 @@ Current monitoring includes:
 
 The DLQ alert path was tested end to end from failed message → CloudWatch alarm → SNS → email notification.
 
+<p align="center">
+  <img src="docs/images/aws_cloudwatch_alarms.png" alt="Amazon CloudWatch RetailPulse alarms" width="48%">
+  <img src="docs/images/aws_sns_alert.png" alt="Amazon SNS RetailPulse alert" width="48%">
+</p>
+
 ---
 
 ## Power BI Analytics
@@ -287,6 +349,8 @@ The report contains three pages:
 - Top products
 - Geographic performance
 
+![Power BI Executive Overview](docs/images/powerbi_executive_overview.png)
+
 ### Product Analysis
 
 - Sales and profit by category
@@ -295,6 +359,8 @@ The report contains three pages:
 - Top products by gross profit
 - Product sales vs. profitability
 - Items sold and discount analysis
+
+![Power BI Product Analysis](docs/images/powerbi_product_analysis.png)
 
 ### Customer Analysis
 
@@ -305,6 +371,32 @@ The report contains three pages:
 - Top customers
 - Customer geography
 - Signup trends
+
+![Power BI Customer Analysis](docs/images/powerbi_customer_analysis.png)
+
+---
+
+## Repository Structure
+
+```text
+retailpulse-data-platform/
+├── source/
+│   ├── data_generator/          # synthetic retail source data
+│   ├── postgres/                # PostgreSQL schema initialization
+│   ├── ingestion/               # full + incremental S3 ingestion
+│   ├── glue/                    # parameterized Glue/PySpark processing
+│   └── streaming/               # SQS event producer
+├── orchestration/
+│   └── airflow/                 # Dockerized Airflow + RetailPulse DAG
+├── transformation/
+│   └── retailpulse_dbt/         # staging, intermediate and Gold dbt models
+├── docs/
+│   └── images/                  # implementation evidence and dashboards
+├── retailpulse_BI.pbix          # Power BI report
+├── compose.yaml                 # PostgreSQL source environment
+├── requirements.txt
+└── README.md
+```
 
 ---
 
