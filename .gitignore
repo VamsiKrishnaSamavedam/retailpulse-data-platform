@@ -1,0 +1,50 @@
+# Environment / secrets
+.env
+**/.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Credentials / private keys
+*.pem
+*.p8
+*.key
+*.crt
+info.txt
+
+# dbt build artifacts
+**/target/
+**/dbt_packages/
+**/logs/
+
+# Airflow runtime artifacts
+orchestration/airflow/logs/
+orchestration/airflow/airflow.db
+orchestration/airflow/standalone_admin_password.txt
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Local/generated data exports
+*.csv
+*.parquet
+*.jsonl
+
+# Optional local Power BI cache/backups
+*.bak
