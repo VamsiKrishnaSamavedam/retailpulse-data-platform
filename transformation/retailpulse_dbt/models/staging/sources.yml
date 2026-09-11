@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: retailpulse_silver
+    database: RETAILPULSE
+    schema: SILVER
+    description: "Canonical Silver tables loaded from S3 Parquet into Snowflake."
+
+    tables:
+      - name: customers
+        identifier: CUSTOMERS
+
+      - name: products
+        identifier: PRODUCTS
+
+      - name: orders
+        identifier: ORDERS
+
+      - name: order_items
+        identifier: ORDER_ITEMS
+
+      - name: payments
+        identifier: PAYMENTS
+
+      - name: shipments
+        identifier: SHIPMENTS

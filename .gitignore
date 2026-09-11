@@ -48,3 +48,6 @@ Thumbs.db
 
 # Optional local Power BI cache/backups
 *.bak
+
+**/.user.yml
+orchestration/airflow/config/airflow.cfg

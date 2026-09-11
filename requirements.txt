@@ -1,0 +1,14 @@
+# PostgreSQL
+psycopg[binary]
+
+# Environment variables
+python-dotenv
+
+# Synthetic data generation
+Faker
+
+# AWS SDK
+boto3
+
+# dbt + Snowflake
+dbt-snowflake
